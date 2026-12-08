@@ -10,7 +10,10 @@ void main() {
 }
 
 class BootstrapApp extends StatefulWidget {
-  const BootstrapApp({super.key});
+  const BootstrapApp({super.key, this.start});
+
+  /// Test hook. Production uses [configureDependencies].
+  final Future<void> Function()? start;
 
   @override
   State<BootstrapApp> createState() => _BootstrapAppState();
@@ -32,7 +35,11 @@ class _BootstrapAppState extends State<BootstrapApp> {
       _ready = false;
     });
     try {
-      await configureDependencies();
+      if (widget.start != null) {
+        await widget.start!();
+      } else {
+        await configureDependencies();
+      }
       if (!mounted) {
         return;
       }

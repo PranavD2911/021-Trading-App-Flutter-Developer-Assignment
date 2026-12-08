@@ -22,3 +22,6 @@ const Duration normalTickInterval = Duration(milliseconds: 100);
 
 /// Stress mode ticks one symbol on this interval (10 symbols = 50 Hz).
 const Duration stressTickInterval = Duration(milliseconds: 20);
+
+/// Extreme mode ticks one symbol on this interval (10 symbols = 100 Hz).
+const Duration extremeTickInterval = Duration(milliseconds: 10);

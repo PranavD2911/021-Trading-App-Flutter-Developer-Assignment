@@ -116,8 +116,20 @@ void main() {
           expect(repo.ticksFor(symbol), 6);
         }
 
+        repo.setRate(MarketRate.extreme);
+        async.elapse(const Duration(seconds: 1));
+        expect(repo.current.revision, 160);
+        for (final symbol in StockUniverse.symbols) {
+          expect(repo.ticksFor(symbol), 16);
+        }
+
+        const rates = <MarketRate>[
+          MarketRate.normal,
+          MarketRate.stress,
+          MarketRate.extreme,
+        ];
         for (var i = 0; i < 20; i++) {
-          repo.setRate(i.isEven ? MarketRate.normal : MarketRate.stress);
+          repo.setRate(rates[i % rates.length]);
         }
         repo.setRate(MarketRate.stress);
         final before = repo.current.revision;

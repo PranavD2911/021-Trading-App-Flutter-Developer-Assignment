@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trading_app/core/money/money.dart';
@@ -126,7 +125,6 @@ class _TicketFormState extends State<_TicketForm> {
               enabled: state.phase == TicketPhase.editing,
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.done,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: const InputDecoration(
                 labelText: 'Quantity',
                 helperText: 'Whole shares only',
