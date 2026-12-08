@@ -62,6 +62,18 @@ void main() {
     await repository.reorder(id: created.id, oldIndex: 2, newIndex: 0);
     expect(repository.current.active!.symbols, ['TCS', 'RELIANCE', 'INFY']);
     await repository.removeSymbol(created.id, 'RELIANCE');
+    expect(
+      await repository.rename(created.id, 'my watchlist'),
+      isA<Err<void>>(),
+    );
+    expect(repository.current.active!.name, 'ideas');
+    expect(await repository.rename(created.id, '   '), isA<Err<void>>());
+    expect(await repository.create(''), isA<Err<void>>());
+    expect(
+      await repository.rename(created.id, '  notes  '),
+      isA<Success<void>>(),
+    );
+    expect(repository.current.active!.name, 'notes');
     await repository.delete(defaultWatchlistId);
 
     await repository.dispose();
@@ -75,7 +87,7 @@ void main() {
       ids: SequentialIds(),
     );
     expect(again.current.lists, hasLength(1));
-    expect(again.current.lists.single.name, 'ideas');
+    expect(again.current.lists.single.name, 'notes');
     expect(again.current.lists.single.symbols, ['TCS', 'INFY']);
     expect(
       (await SqliteAccountDataSource(reopened).load()).cashPaise,

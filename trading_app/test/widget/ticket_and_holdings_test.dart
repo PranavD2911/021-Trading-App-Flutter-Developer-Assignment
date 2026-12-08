@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
+import 'package:trading_app/core/constants/trading_constants.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/core/widgets/build_tracker.dart';
 import 'package:trading_app/features/holdings/presentation/bloc/holdings_bloc.dart';
@@ -85,6 +86,23 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text(formatInrPaise(before + 25)), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('projected-value')),
+      -80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('projected-value'))).data,
+      formatInrPaise((before + 25) * 3),
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('available-cash'))).data,
+      formatInrPaise(initialCashPaise),
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('held-quantity'))).data,
+      '0',
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -181,11 +199,28 @@ void main() {
     expect(find.byKey(const Key('holdings-empty')), findsNothing);
     expect(find.text('₹0.00'), findsWidgets);
     final tcsBuilds = builds['holding-TCS'];
+    final itcBuilds = builds['holding-ITC'];
     market.setLtp('ITC', 80000);
     await tester.pump();
+    await tester.pump();
+    expect(builds['holding-ITC'], greaterThan(itcBuilds!));
     expect(builds['holding-TCS'], tcsBuilds);
     expect(find.text('ITC'), findsOneWidget);
     expect(find.text('TCS'), findsOneWidget);
+    expect(find.text('Qty 1'), findsNWidgets(2));
+    expect(find.text('LTP ${formatInrPaise(80000)}'), findsOneWidget);
+    expect(find.text('LTP ${formatInrPaise(40000)}'), findsOneWidget);
+    expect(find.text('Value ${formatInrPaise(80000)}'), findsOneWidget);
+    expect(find.text('Value ${formatInrPaise(40000)}'), findsOneWidget);
+    expect(find.text('Avg ${formatInrPaise(50000)}'), findsOneWidget);
+    expect(find.text('Avg ${formatInrPaise(40000)}'), findsOneWidget);
+    expect(
+      find.text('P&L ${formatInrPaise(30000, signed: true)}'),
+      findsOneWidget,
+    );
+    expect(find.text('P&L ${formatInrPaise(0, signed: true)}'), findsOneWidget);
+    expect(find.text('P&L % ${formatSignedPercent(6000)}'), findsOneWidget);
+    expect(find.text('P&L % ${formatSignedPercent(0)}'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('holdings-sort')));
     await tester.pumpAndSettle();
