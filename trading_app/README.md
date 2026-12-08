@@ -109,7 +109,7 @@ On Android and iOS the file is `trading_app.db` under the platform database dire
 
 The market list is a fixed list of ten row widgets. Each row selects only its own `Quote`. Holdings rows do the same, and a sort that does not change a row reuses that row object so `BlocSelector` skips it. The summary is a separate selector. Stress mode does not rebuild rows whose quotes did not change.
 
-These choices are covered by widget tests that count builds. A profile-mode frame timeline on a phone was not captured in this environment. Do not treat the debug Windows run or the source layout as a measured frame budget.
+These choices are covered by widget tests that count builds. A debug session on a Realme RMX2151 (Android 12) showed the four tabs, live market prices, an empty watchlist, empty holdings, and two persisted orders. That session was not profile mode, and no frame timeline was captured. Do not treat the debug Windows run, the debug phone launch, or the source layout as a measured frame budget.
 
 ## Tests
 
