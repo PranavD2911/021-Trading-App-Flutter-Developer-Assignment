@@ -1,35 +1,14 @@
 import 'dart:async';
 
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trading_app/features/trading/domain/entities/account_snapshot.dart';
 import 'package:trading_app/features/trading/domain/entities/order_record.dart';
 import 'package:trading_app/features/trading/domain/repositories/account_repository.dart';
+import 'package:trading_app/features/orders/presentation/bloc/orders_event.dart';
+import 'package:trading_app/features/orders/presentation/bloc/orders_state.dart';
 
-sealed class OrdersEvent extends Equatable {
-  const OrdersEvent();
-
-  @override
-  List<Object?> get props => const [];
-}
-
-final class OrdersAccountUpdated extends OrdersEvent {
-  const OrdersAccountUpdated(this.account);
-
-  final AccountSnapshot account;
-
-  @override
-  List<Object?> get props => [account];
-}
-
-class OrdersState extends Equatable {
-  const OrdersState({required this.orders});
-
-  final List<OrderRecord> orders;
-
-  @override
-  List<Object?> get props => [orders];
-}
+export 'package:trading_app/features/orders/presentation/bloc/orders_event.dart';
+export 'package:trading_app/features/orders/presentation/bloc/orders_state.dart';
 
 class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
   OrdersBloc(this._accounts)

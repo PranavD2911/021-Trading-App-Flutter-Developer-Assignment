@@ -1,52 +1,13 @@
 import 'dart:async';
 
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trading_app/features/market/domain/entities/market_rate.dart';
 import 'package:trading_app/features/market/domain/entities/market_snapshot.dart';
 import 'package:trading_app/features/market/domain/repositories/market_data_repository.dart';
+import 'package:trading_app/features/market/presentation/bloc/market_event.dart';
+import 'package:trading_app/features/market/presentation/bloc/market_state.dart';
 
-sealed class MarketEvent extends Equatable {
-  const MarketEvent();
-
-  @override
-  List<Object?> get props => const [];
-}
-
-final class MarketSnapshotReceived extends MarketEvent {
-  const MarketSnapshotReceived(this.snapshot);
-
-  final MarketSnapshot snapshot;
-
-  @override
-  List<Object?> get props => [snapshot];
-}
-
-final class MarketRateChanged extends MarketEvent {
-  const MarketRateChanged(this.rate);
-
-  final MarketRate rate;
-
-  @override
-  List<Object?> get props => [rate];
-}
-
-class MarketState extends Equatable {
-  const MarketState({required this.snapshot, required this.rate});
-
-  final MarketSnapshot snapshot;
-  final MarketRate rate;
-
-  MarketState copyWith({MarketSnapshot? snapshot, MarketRate? rate}) {
-    return MarketState(
-      snapshot: snapshot ?? this.snapshot,
-      rate: rate ?? this.rate,
-    );
-  }
-
-  @override
-  List<Object?> get props => [snapshot, rate];
-}
+export 'package:trading_app/features/market/presentation/bloc/market_event.dart';
+export 'package:trading_app/features/market/presentation/bloc/market_state.dart';
 
 class MarketBloc extends Bloc<MarketEvent, MarketState> {
   MarketBloc(this._market)

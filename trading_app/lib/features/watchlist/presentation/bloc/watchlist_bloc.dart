@@ -1,150 +1,15 @@
 import 'dart:async';
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trading_app/core/errors/result.dart';
 import 'package:trading_app/features/watchlist/domain/entities/watchlist.dart';
 import 'package:trading_app/features/watchlist/domain/repositories/watchlist_repository.dart';
+import 'package:trading_app/features/watchlist/presentation/bloc/watchlist_event.dart';
+import 'package:trading_app/features/watchlist/presentation/bloc/watchlist_state.dart';
 
-sealed class WatchlistEvent extends Equatable {
-  const WatchlistEvent();
-
-  @override
-  List<Object?> get props => const [];
-}
-
-final class WatchlistBoardReceived extends WatchlistEvent {
-  const WatchlistBoardReceived(this.board);
-
-  final WatchlistBoard board;
-
-  @override
-  List<Object?> get props => [board];
-}
-
-final class WatchlistCreateRequested extends WatchlistEvent {
-  const WatchlistCreateRequested(this.name);
-
-  final String name;
-
-  @override
-  List<Object?> get props => [name];
-}
-
-final class WatchlistRenameRequested extends WatchlistEvent {
-  const WatchlistRenameRequested(this.id, this.name);
-
-  final String id;
-  final String name;
-
-  @override
-  List<Object?> get props => [id, name];
-}
-
-final class WatchlistDeleteRequested extends WatchlistEvent {
-  const WatchlistDeleteRequested(this.id);
-
-  final String id;
-
-  @override
-  List<Object?> get props => [id];
-}
-
-final class WatchlistSelectRequested extends WatchlistEvent {
-  const WatchlistSelectRequested(this.id);
-
-  final String id;
-
-  @override
-  List<Object?> get props => [id];
-}
-
-final class WatchlistAddSymbolRequested extends WatchlistEvent {
-  const WatchlistAddSymbolRequested(this.id, this.symbol);
-
-  final String id;
-  final String symbol;
-
-  @override
-  List<Object?> get props => [id, symbol];
-}
-
-final class WatchlistRemoveSymbolRequested extends WatchlistEvent {
-  const WatchlistRemoveSymbolRequested(this.id, this.symbol);
-
-  final String id;
-  final String symbol;
-
-  @override
-  List<Object?> get props => [id, symbol];
-}
-
-final class WatchlistReorderRequested extends WatchlistEvent {
-  const WatchlistReorderRequested({
-    required this.id,
-    required this.oldIndex,
-    required this.newIndex,
-  });
-
-  final String id;
-  final int oldIndex;
-  final int newIndex;
-
-  @override
-  List<Object?> get props => [id, oldIndex, newIndex];
-}
-
-class WatchlistState extends Equatable {
-  const WatchlistState({
-    required this.lists,
-    required this.activeId,
-    required this.actionMessage,
-    required this.actionNonce,
-  });
-
-  final List<Watchlist> lists;
-  final String? activeId;
-  final String? actionMessage;
-  final int actionNonce;
-
-  Watchlist? get active {
-    for (final list in lists) {
-      if (list.id == activeId) {
-        return list;
-      }
-    }
-    return null;
-  }
-
-  factory WatchlistState.fromBoard(WatchlistBoard board) {
-    return WatchlistState(
-      lists: board.lists,
-      activeId: board.activeId,
-      actionMessage: null,
-      actionNonce: 0,
-    );
-  }
-
-  WatchlistState copyWith({
-    List<Watchlist>? lists,
-    String? activeId,
-    bool keepActive = true,
-    String? actionMessage,
-    bool clearAction = false,
-    int? actionNonce,
-  }) {
-    return WatchlistState(
-      lists: lists ?? this.lists,
-      activeId: keepActive ? (activeId ?? this.activeId) : activeId,
-      actionMessage: clearAction ? null : (actionMessage ?? this.actionMessage),
-      actionNonce: actionNonce ?? this.actionNonce,
-    );
-  }
-
-  @override
-  List<Object?> get props => [lists, activeId, actionMessage, actionNonce];
-}
+export 'package:trading_app/features/watchlist/presentation/bloc/watchlist_event.dart';
+export 'package:trading_app/features/watchlist/presentation/bloc/watchlist_state.dart';
 
 class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   WatchlistBloc(this._repository)

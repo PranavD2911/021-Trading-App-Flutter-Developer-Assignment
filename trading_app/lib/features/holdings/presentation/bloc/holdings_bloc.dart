@@ -1,76 +1,18 @@
 import 'dart:async';
 
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trading_app/features/holdings/domain/entities/holding_row_view.dart';
 import 'package:trading_app/features/holdings/domain/entities/holdings_sort.dart';
 import 'package:trading_app/features/holdings/domain/services/holdings_projector.dart';
+import 'package:trading_app/features/holdings/presentation/bloc/holdings_event.dart';
+import 'package:trading_app/features/holdings/presentation/bloc/holdings_state.dart';
 import 'package:trading_app/features/market/domain/entities/market_snapshot.dart';
 import 'package:trading_app/features/market/domain/repositories/market_data_repository.dart';
 import 'package:trading_app/features/trading/domain/entities/account_snapshot.dart';
 import 'package:trading_app/features/trading/domain/repositories/account_repository.dart';
 
-sealed class HoldingsEvent extends Equatable {
-  const HoldingsEvent();
-
-  @override
-  List<Object?> get props => const [];
-}
-
-final class HoldingsMarketUpdated extends HoldingsEvent {
-  const HoldingsMarketUpdated(this.snapshot);
-
-  final MarketSnapshot snapshot;
-
-  @override
-  List<Object?> get props => [snapshot];
-}
-
-final class HoldingsAccountUpdated extends HoldingsEvent {
-  const HoldingsAccountUpdated(this.account);
-
-  final AccountSnapshot account;
-
-  @override
-  List<Object?> get props => [account];
-}
-
-final class HoldingsSortChanged extends HoldingsEvent {
-  const HoldingsSortChanged(this.sort);
-
-  final HoldingsSort sort;
-
-  @override
-  List<Object?> get props => [sort];
-}
-
-class HoldingsState extends Equatable {
-  const HoldingsState({
-    required this.sort,
-    required this.symbolOrder,
-    required this.rows,
-    required this.summary,
-    required this.accountRevision,
-    required this.marketRevision,
-  });
-
-  final HoldingsSort sort;
-  final List<String> symbolOrder;
-  final Map<String, HoldingRowView> rows;
-  final HoldingsSummary summary;
-  final int accountRevision;
-  final int marketRevision;
-
-  @override
-  List<Object?> get props => [
-    sort,
-    symbolOrder,
-    rows,
-    summary,
-    accountRevision,
-    marketRevision,
-  ];
-}
+export 'package:trading_app/features/holdings/presentation/bloc/holdings_event.dart';
+export 'package:trading_app/features/holdings/presentation/bloc/holdings_state.dart';
 
 class HoldingsBloc extends Bloc<HoldingsEvent, HoldingsState> {
   HoldingsBloc({
