@@ -14,13 +14,13 @@ Deadline: Friday 11 December 2026. Source: 021 Trading App Flutter Developer Ass
 ## W. Feature 1 — Watchlist
 - [x] W01 Create multiple watchlists and switch active watchlist.
 - [x] W02 Rename and delete lists, including currently active/last list; no crash.
-- [ ] W03 Picker shows all 10 stocks; add a stock and prevent duplicates inside one list. (duplicate prevention is engineering)
+- [x] W03 Picker shows all 10 stocks; add a stock and prevent duplicates inside one list. (duplicate prevention is engineering)
 - [x] W04 Same symbol can appear in multiple lists; shared LTP is identical for same tick/revision.
 - [x] W05 Drag reorder works (including first-to-last and last-to-first); order persists after cold restart.
-- [ ] W06 Reordered rows remain bound to correct symbols during live updates.
+- [x] W06 Reordered rows remain bound to correct symbols during live updates.
 - [x] W07 Remove a stock; row no longer observes ticks in that list, absent after restart; other views still update.
 - [x] W08 Each row displays symbol, LTP, signed change and change %; updates in place.
-- [ ] W09 Watchlist tap opens ticket with correct symbol preselected.
+- [x] W09 Watchlist tap opens ticket with correct symbol preselected.
 - [x] W10 Empty selected list and no-watchlists states are meaningful; user can add/create.
 - [x] W11 Multiple lists, names, memberships and ordering restored after actual process restart (not hot reload); deleted lists stay deleted.
 - [x] W12 Blank/whitespace names and duplicate-name policy handled, rapid edits serialized; storage failure shows recoverable error. (engineering)
@@ -32,13 +32,13 @@ Deadline: Friday 11 December 2026. Source: 021 Trading App Flutter Developer Ass
 - [x] M04 Price increase flashes green, decrease red, based on previous LTP; identical price does not flash. Session change sign independent of flash direction.
 - [x] M05 Only affected price cells/rows rebuild or visibly change on isolated symbol tick, verified with instrumentation/widget test.
 - [ ] M06 Scrolling remains smooth as ticks arrive; normal and stress modes verified on device in profile mode.
-- [ ] M07 Navigate away, return and verify current LTP; no stale snapshot.
-- [ ] M08 Same symbol values consistent across Market, Watchlist, Holdings and ticket at same source revision.
+- [x] M07 Navigate away, return and verify current LTP; no stale snapshot.
+- [x] M08 Same symbol values consistent across Market, Watchlist, Holdings and ticket at same source revision.
 - [x] M09 Stress toggle repeatedly; no duplicate timers, uncontrolled subscriptions, leaks or exceptions; cancel on teardown. (engineering)
 - [x] M10 No database fetch/write on ticks; deterministic fake feed tests verify ordering, rate, initial/latest snapshot and direction. (engineering)
 
 ## T. Feature 3 — Buy/Sell Ticket
-- [ ] T01 Open from Watchlist and Holdings, correct stock prefilled.
+- [x] T01 Open from Watchlist and Holdings, correct stock prefilled.
 - [x] T02 Buy/Sell selector, quantity field, live LTP, projected amount, cash and available holdings shown.
 - [x] T03 Tick while ticket open updates LTP and projected value without resetting input.
 - [x] T04 Blank, zero, negative, fractional, nonnumeric and oversized quantity rejected inline; no order placed.
@@ -63,7 +63,7 @@ Deadline: Friday 11 December 2026. Source: 021 Trading App Flutter Developer Ass
 - [x] H05 Default P&L descending; selectable symbol and current value sorting work (document direction and P&L metric).
 - [x] H06 P&L ranking changes correctly when prices cross; stable row keys preserve symbol binding.
 - [x] H07 Summary shows total invested, current value, total P&L INR and %; equals row sums at one consistent revision; aggregate % weighted by investment.
-- [ ] H08 Tapping holding opens correct prefilled ticket.
+- [x] H08 Tapping holding opens correct prefilled ticket.
 - [x] H09 Holdings persist after cold restart, live fields recomputed from shared current prices.
 - [ ] H10 All 10 held stocks remain smooth when scrolling under >=50 ticks/sec aggregate; no visible jank on tested device.
 
@@ -93,7 +93,7 @@ Deadline: Friday 11 December 2026. Source: 021 Trading App Flutter Developer Ass
 - [x] Q02 `flutter analyze` passes without unresolved issues.
 - [x] Q03 `flutter test` passes with meaningful unit, BLoC, repository/database and widget tests covering W/M/T/H/F.
 - [x] Q04 `flutter test integration_test` passes on supported device (use device ID if needed).
-- [x] Q05 `flutter build apk --debug` succeeds and actual run smoke test completed. (engineering)
+- [ ] Q05 `flutter build apk --debug` succeeds and actual run smoke test completed. (engineering)
 - [x] Q06 Verification report includes exact commands, test counts/results, profile observations, failures, blockers and NOT RUN items; no invented evidence.
 
 ## S. Submission

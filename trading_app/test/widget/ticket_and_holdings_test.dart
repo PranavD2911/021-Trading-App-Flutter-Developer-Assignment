@@ -106,6 +106,77 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('quantity field rejects invalid text instead of rewriting it', (
+    tester,
+  ) async {
+    final market = FakeMarketRepository();
+    final accounts = await AccountRepositoryImpl.open(
+      local: MemoryAccountDataSource(),
+      market: market,
+      clock: ManualClock(DateTime.utc(2026, 1, 4)),
+    );
+    final bloc = TicketBloc(
+      symbol: 'INFY',
+      market: market,
+      accounts: accounts,
+      ids: SequentialIds(),
+    );
+    addTearDown(() async {
+      await bloc.close();
+      await accounts.dispose();
+      market.dispose();
+    });
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: BlocProvider.value(value: bloc, child: const TicketPage()),
+      ),
+    );
+    await tester.pump();
+
+    Future<void> expectRejected(String typed, String error) async {
+      await tester.enterText(find.byKey(const Key('quantity-field')), typed);
+      await tester.pump();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('quantity-field')))
+            .controller!
+            .text,
+        typed,
+      );
+      expect(find.text(error), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('submit-order')))
+            .onPressed,
+        isNull,
+      );
+      expect(accounts.current.orders, isEmpty);
+      expect(accounts.current.cashPaise, initialCashPaise);
+    }
+
+    await expectRejected('-5', 'Enter a whole number of shares');
+    await expectRejected('1.5', 'Enter a whole number of shares');
+    await expectRejected('0', 'Quantity must be at least 1');
+    await expectRejected('abc', 'Enter a whole number of shares');
+    await expectRejected('12a', 'Enter a whole number of shares');
+
+    await tester.enterText(find.byKey(const Key('quantity-field')), '5');
+    await tester.pump();
+    expect(find.text('Enter a whole number of shares'), findsNothing);
+    expect(find.text('Quantity must be at least 1'), findsNothing);
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('submit-order')))
+          .onPressed,
+      isNotNull,
+    );
+  });
+
   testWidgets('confirmation ignores a later price', (tester) async {
     final market = FakeMarketRepository();
     final bloc = MarketBloc(market);

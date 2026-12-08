@@ -30,7 +30,7 @@ The Windows debug executable is `build/windows/x64/runner/Debug/trading_app.exe`
 Bottom navigation has four destinations.
 
 - **Watchlist.** Create, rename, and delete lists. Add any of the ten symbols, drag to reorder, and remove a row. The same symbol may sit on more than one list. An empty list and a missing list both have an empty state.
-- **Market.** All ten symbols with last traded price, session change, and session change percent. Normal mode and Stress mode share one feed. A row flashes green or red against the previous tick. Tap a row to open the ticket.
+- **Market.** All ten symbols with last traded price, session change, and session change percent. Normal, Stress, and Extreme share one feed. A row flashes green or red against the previous tick. Tap a row to open the ticket.
 - **Holdings.** Quantity, average cost, live value, and unrealized P&L. Sort by P&L, symbol, or current value. The summary is the sum of the rows at one quote revision.
 - **Orders.** Successful orders, newest first. Rejected attempts are not stored.
 
@@ -91,7 +91,7 @@ The universe and session reference closes are fixed:
 
 The session opens with last price equal to the reference close. Ticks walk 1–12 basis points, about one tick in ten is unchanged, and prices stay between ₹1.00 and ₹1,00,000.00. Prices are not written to SQLite and reset when the process starts.
 
-Normal mode fires one symbol every 100 ms, round-robin, so each symbol is about 1 Hz and the feed is 10 Hz. Stress mode fires every 20 ms: 5 Hz per symbol and 50 Hz combined. `setRate` cancels the single timer and arms one replacement. The app pauses the timer when the lifecycle is `paused` or `hidden`, and resumes it only if the feed had been started.
+Normal mode fires one symbol every 100 ms, round-robin, so each symbol is about 1 Hz and the feed is 10 Hz. Stress mode fires every 20 ms: 5 Hz per symbol and 50 Hz combined. Extreme mode fires every 10 ms: 10 Hz per symbol and 100 Hz combined. `setRate` cancels the single timer and arms one replacement. The app pauses the timer when the lifecycle is `paused` or `hidden`, and resumes it only if the feed had been started.
 
 A new subscriber receives the current snapshot inside `listen`, then later ticks. The cache is updated before listeners are called. Quote instances that did not tick are reused, so a selector for another symbol does not rebuild.
 
@@ -109,7 +109,19 @@ On Android and iOS the file is `trading_app.db` under the platform database dire
 
 The market list is a fixed list of ten row widgets. Each row selects only its own `Quote`. Holdings rows do the same, and a sort that does not change a row reuses that row object so `BlocSelector` skips it. The summary is a separate selector. Stress mode does not rebuild rows whose quotes did not change.
 
-These choices are covered by widget tests that count builds. A debug session on a Realme RMX2151 (Android 12) showed the four tabs, live market prices, an empty watchlist, empty holdings, and two persisted orders. That session was not profile mode, and no frame timeline was captured. Do not treat the debug Windows run, the debug phone launch, or the source layout as a measured frame budget.
+These choices are covered by widget tests that count builds. Those tests use the widget binding's clock. They are not device frame times.
+
+Debug and profile builds show a market panel, `Ticks/s`, per-stock tick counts, UI and raster averages and maxima, janky frame count, and a rebuild total. A frame is counted as janky when its UI or raster duration exceeds 16.667 ms. The tick rate uses the wall clock. Release builds omit the panel. Do not treat a debug session as a profile result.
+
+To record a profile timeline:
+
+```bash
+flutter run --profile -d <device-id>
+```
+
+Open the DevTools URL printed by that command, choose Performance, and record while scrolling Market and Holdings in Normal, Stress, and Extreme. The on-screen panel is a live summary; the DevTools chart is the frame timeline.
+
+`material_ui` stays. Flutter 3.50 deprecates `package:flutter/material.dart` and points imports at `package:material_ui/material_ui.dart`.
 
 ## Tests
 
@@ -120,7 +132,7 @@ flutter test
 flutter test integration_test -d windows
 ```
 
-`flutter test` runs the unit, repository, BLoC, and widget tests. The Windows integration test launches the debug executable, opens Market, and toggles Normal and Stress.
+`flutter test` runs the unit, repository, BLoC, and widget tests. `flutter test integration_test -d windows` launches the debug executable twice: once to open Market and toggle Normal and Stress, and once to buy and sell through the UI on a frozen feed. Widget-test clocks are not device frame times. Profile frame timelines are recorded only with `flutter run --profile`.
 
 ## Assumptions and limits
 

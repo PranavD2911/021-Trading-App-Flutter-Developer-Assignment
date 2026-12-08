@@ -30,6 +30,7 @@ class MarketPage extends StatelessWidget {
               children: [TickCountLabel(), MarketRateToggle()],
             ),
           ),
+          const MarketDiagnosticsPanel(),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 12),
             child: _Header(),

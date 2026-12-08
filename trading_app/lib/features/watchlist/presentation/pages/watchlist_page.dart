@@ -151,6 +151,7 @@ class _WatchlistBody extends StatelessWidget {
           );
         }
         return ReorderableListView.builder(
+          buildDefaultDragHandles: false,
           itemCount: active.symbols.length,
           onReorderItem: (oldIndex, newIndex) {
             context.read<WatchlistBloc>().add(
@@ -167,6 +168,7 @@ class _WatchlistBody extends StatelessWidget {
               key: ValueKey(symbol),
               listId: active.id,
               symbol: symbol,
+              index: index,
             );
           },
         );
@@ -176,10 +178,16 @@ class _WatchlistBody extends StatelessWidget {
 }
 
 class _WatchlistRow extends StatelessWidget {
-  const _WatchlistRow({required this.listId, required this.symbol, super.key});
+  const _WatchlistRow({
+    required this.listId,
+    required this.symbol,
+    required this.index,
+    super.key,
+  });
 
   final String listId;
   final String symbol;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
@@ -189,17 +197,27 @@ class _WatchlistRow extends StatelessWidget {
         if (quote == null) {
           return ListTile(title: Text(symbol));
         }
-        return QuoteFlashRow(
-          quote: quote,
-          onTap: () => context.push('/ticket/$symbol'),
-          trailing: IconButton(
-            key: Key('remove-$symbol'),
-            tooltip: 'Remove $symbol',
-            onPressed: () => context.read<WatchlistBloc>().add(
-              WatchlistRemoveSymbolRequested(listId, symbol),
+        return Row(
+          children: [
+            ReorderableDragStartListener(
+              index: index,
+              child: Icon(Icons.drag_handle, key: Key('drag-$symbol')),
             ),
-            icon: const Icon(Icons.close),
-          ),
+            Expanded(
+              child: QuoteFlashRow(
+                quote: quote,
+                onTap: () => context.push('/ticket/$symbol'),
+                trailing: IconButton(
+                  key: Key('remove-$symbol'),
+                  tooltip: 'Remove $symbol',
+                  onPressed: () => context.read<WatchlistBloc>().add(
+                    WatchlistRemoveSymbolRequested(listId, symbol),
+                  ),
+                  icon: const Icon(Icons.close),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
